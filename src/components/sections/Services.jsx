@@ -27,7 +27,7 @@ export function Services({ locale, t }) {
         />
 
         <div ref={revealRef} className="hallmark-services-grid grid grid-cols-1 md:grid-cols-2 gap-8">
-          {t.services.items.map((service) => {
+          {t.services.items.map((service, index) => {
             const whatsAppUrl = buildWhatsAppUrl({
               locale,
               message: service.whatsappMsg,
@@ -36,6 +36,7 @@ export function Services({ locale, t }) {
             return (
               <Card
                 key={service.id}
+                delay={index * 0.06}
                 className="flex flex-col justify-between group"
               >
                 <div>

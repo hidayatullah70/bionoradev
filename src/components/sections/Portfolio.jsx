@@ -57,14 +57,15 @@ export function Portfolio({ locale, t }) {
 
         {/* Portfolio Grid */}
         <div ref={revealRef} className="hallmark-portfolio-grid grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredProjects.map((project) => {
+          {filteredProjects.map((project, index) => {
             const isConcept = project.status === 'concept';
             const isDemo = project.status === 'demo';
 
             return (
               <Card
                 key={project.id}
-                className="flex flex-col justify-between overflow-hidden group border-border hover:border-accent/50 transition-colors transition-shadow duration-300"
+                delay={(index % 2) * 0.08}
+                className="flex flex-col justify-between overflow-hidden group border-border hover:border-accent/50 transition-colors duration-300"
               >
                 <div>
                   {/* Mockup Preview Surface with Full Client Screenshot Background */}
@@ -216,7 +217,7 @@ export function Portfolio({ locale, t }) {
       {/* Project Detail Modal */}
       {activeModalProject && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-lg rounded-2xl bg-surface border border-border p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
+          <div data-lenis-prevent className="relative w-full max-w-lg rounded-2xl bg-surface border border-border p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
             {/* Close Button */}
             <button
               onClick={() => setActiveModalProject(null)}

@@ -15,7 +15,11 @@ export function cn(...classes) {
 export function scrollToSection(id, onComplete) {
   const element = document.getElementById(id);
   if (element) {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.__lenis) {
+      window.__lenis.scrollTo(element, { offset: -64 });
+    } else {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     if (onComplete) {
       onComplete();
     }

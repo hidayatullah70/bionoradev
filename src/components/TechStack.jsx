@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatedWords } from './ui/AnimatedWords';
 import { FaCss3Alt, FaHtml5, FaJsSquare, FaNodeJs, FaReact, FaServer } from 'react-icons/fa';
 import {
   SiClaude,
@@ -277,9 +278,11 @@ export function TechStack({ t }) {
             </button>
           </div>
 
-          <h2 className="font-heading text-2xl sm:text-3xl lg:text-5xl font-semibold tracking-tight text-txt dark:text-white leading-tight">
-            {technology.title}
-          </h2>
+          <AnimatedWords
+            text={technology.title}
+            as="h2"
+            className="font-heading text-2xl sm:text-3xl lg:text-5xl font-semibold tracking-tight text-txt dark:text-white leading-tight"
+          />
           <p className="mx-auto mt-3 sm:mt-4 max-w-2xl text-xs sm:text-base leading-relaxed text-txt-muted">
             {technology.subtitle}
           </p>

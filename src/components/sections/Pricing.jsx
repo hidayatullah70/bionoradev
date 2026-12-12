@@ -23,7 +23,7 @@ export function Pricing({ locale, t }) {
         />
 
         <div ref={revealRef} className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-          {pricingData.map((plan) => {
+          {pricingData.map((plan, index) => {
             const whatsAppUrl = buildWhatsAppUrl({
               locale,
               message: plan.whatsappContext[locale] || plan.whatsappContext.id,
@@ -32,6 +32,7 @@ export function Pricing({ locale, t }) {
             return (
               <Card
                 key={plan.id}
+                delay={index * 0.06}
                 className={`flex flex-col justify-between relative ${
                   plan.popular
                     ? 'border-brand-blue/80 dark:border-brand-blue/60 bg-surface'

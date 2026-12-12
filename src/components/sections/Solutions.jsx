@@ -39,6 +39,7 @@ export function Solutions({ locale, t }) {
             return (
               <Card
                 key={item.id}
+                delay={idx * 0.06}
                 className={`flex flex-col justify-between ${
                   isLastWide ? 'md:col-span-2 lg:col-span-1' : ''
                 }`}

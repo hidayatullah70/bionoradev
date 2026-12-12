@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
+import { AnimatedWords } from '../ui/AnimatedWords';
 import { WhatsAppIcon3D } from '../ui/WhatsAppIcon3D';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { scrollToSection } from '../../lib/utils';
@@ -25,9 +26,11 @@ export function FinalCTA({ locale, t }) {
               {t.cta.badge}
             </Badge>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-heading font-semibold text-txt tracking-tight leading-tight">
-              {t.cta.title}
-            </h2>
+            <AnimatedWords
+              text={t.cta.title}
+              as="h2"
+              className="text-2xl sm:text-4xl lg:text-5xl font-heading font-semibold text-txt tracking-tight leading-tight"
+            />
 
             <p className="mt-5 text-sm sm:text-base text-txt-muted leading-relaxed">
               {t.cta.description}

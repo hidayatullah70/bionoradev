@@ -1,5 +1,6 @@
 import React from 'react';
 import { Badge } from './Badge';
+import { AnimatedWords } from './AnimatedWords';
 import { cn } from '../../lib/utils';
 
 export function SectionHeading({
@@ -22,9 +23,11 @@ export function SectionHeading({
           <Badge variant="default">{badge}</Badge>
         </div>
       )}
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-semibold tracking-tight text-txt">
-        {title}
-      </h2>
+      <AnimatedWords
+        text={title}
+        as="h2"
+        className="text-2xl sm:text-3xl lg:text-4xl font-heading font-semibold tracking-tight text-txt"
+      />
       {subtitle && (
         <p className="mt-4 text-base sm:text-lg text-txt-muted leading-relaxed">
           {subtitle}

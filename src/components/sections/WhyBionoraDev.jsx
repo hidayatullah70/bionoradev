@@ -2,6 +2,7 @@ import React from 'react';
 import { ShieldCheck, Zap, Users } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Badge } from '../ui/Badge';
+import { AnimatedWords } from '../ui/AnimatedWords';
 import { useReveal } from '../../hooks/useReveal';
 
 export function WhyBionoraDev({ t }) {
@@ -19,9 +20,11 @@ export function WhyBionoraDev({ t }) {
               {t.why.badge}
             </Badge>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-semibold text-txt tracking-tight leading-tight">
-              {t.why.title}
-            </h2>
+            <AnimatedWords
+              text={t.why.title}
+              as="h2"
+              className="text-3xl sm:text-4xl lg:text-5xl font-heading font-semibold text-txt tracking-tight leading-tight"
+            />
 
             <p className="mt-5 text-base sm:text-lg text-txt-muted leading-relaxed">
               {t.why.subtitle}

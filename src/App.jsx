@@ -1,4 +1,6 @@
 import React from 'react';
+import { MotionConfig } from 'framer-motion';
+import { SmoothScroll } from './components/ui/SmoothScroll';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/layout/FloatingWhatsApp';
@@ -11,7 +13,9 @@ export default function App() {
   const { locale, setLocale, toggleLocale, t } = useLocale();
 
   return (
-    <div className="hallmark-shell flex flex-col min-h-screen bg-bg text-txt font-sans">
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll />
+      <div className="hallmark-shell flex flex-col min-h-screen bg-bg text-txt font-sans">
       {/* Sticky Global Navigation */}
       <Navbar
         theme={theme}
@@ -33,6 +37,7 @@ export default function App() {
 
       {/* Accessible Floating WhatsApp Conversion Widget */}
       <FloatingWhatsApp locale={locale} t={t} />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
