@@ -15,6 +15,11 @@ export function Portfolio({ locale, t }) {
   const [activeModalProject, setActiveModalProject] = useState(null);
   const revealRef = useReveal();
 
+  const getProjectName = (project) =>
+    typeof project?.name === 'object'
+      ? project.name[locale] || project.name.id
+      : project?.name;
+
   const filters = [
     { id: 'all', label: t.portfolio.filterLabels.all },
     { id: 'landing-page', label: t.portfolio.filterLabels['landing-page'] },
@@ -74,7 +79,7 @@ export function Portfolio({ locale, t }) {
                     {project.image ? (
                       <img
                         src={project.image}
-                        alt={`${project.name} Screenshot`}
+                        alt={`${getProjectName(project)} Screenshot`}
                         loading="lazy"
                         className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                       />
@@ -142,7 +147,7 @@ export function Portfolio({ locale, t }) {
                   <div className="mb-4">
                     <div className="flex items-baseline justify-between mb-1 gap-2 flex-wrap">
                       <h3 className="text-lg sm:text-xl font-heading font-semibold text-txt group-hover:text-accent transition-colors">
-                        {project.name}
+                        {getProjectName(project)}
                       </h3>
                       <span className="text-xs text-accent font-medium">
                         {project.industry[locale] || project.industry.id}
@@ -242,7 +247,7 @@ export function Portfolio({ locale, t }) {
             </div>
 
             <h3 className="text-2xl font-heading font-semibold text-txt mb-1">
-              {activeModalProject.name}
+              {getProjectName(activeModalProject)}
             </h3>
             <p className="text-xs text-accent font-medium mb-4">
               {activeModalProject.industry[locale] || activeModalProject.industry.id}
@@ -253,7 +258,7 @@ export function Portfolio({ locale, t }) {
               <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden border border-border mb-4 bg-surface-muted shadow-sm">
                 <img
                   src={activeModalProject.image}
-                  alt={`${activeModalProject.name} Full Preview`}
+                  alt={`${getProjectName(activeModalProject)} Full Preview`}
                   className="w-full h-full object-cover object-top"
                 />
               </div>
@@ -305,7 +310,10 @@ export function Portfolio({ locale, t }) {
               <Button
                 href={buildWhatsAppUrl({
                   locale,
-                  message: `Halo BionoraDev, saya tertarik dengan proyek ${activeModalProject.name} (${activeModalProject.url || ''}) dan ingin berdiskusi untuk bisnis saya.`,
+                  message:
+                    locale === 'id'
+                      ? `Halo BionoraDev, saya tertarik dengan proyek ${getProjectName(activeModalProject)} (${activeModalProject.url || ''}) dan ingin berdiskusi untuk bisnis saya.`
+                      : `Hello BionoraDev, I am interested in the ${getProjectName(activeModalProject)} project (${activeModalProject.url || ''}) and would like to discuss a similar solution for my business.`,
                 })}
                 variant="gradient"
                 size="md"

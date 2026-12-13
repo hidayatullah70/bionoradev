@@ -2,11 +2,16 @@
  * Portfolio Data Contract (API-SPEC compliant)
  * Real live client & production projects with verifiable URLs.
  * Explicit status: "client" | "demo" | "concept"
+ * Note: `name`, `industry`, `description`, and `stats` must use bilingual `{ id, en }` objects
+ * (keep company PT/brand names unchanged across locales).
  */
 export const portfolioData = [
   {
     id: "washup-laundry",
-    name: "Washup Laundry",
+    name: {
+      id: "Washup Laundry",
+      en: "Washup Laundry",
+    },
     url: "https://washup-laundry.vercel.app/",
     domain: "washup-laundry.vercel.app",
     image: "/assets/portfolio/washup-laundry.png",
@@ -32,7 +37,10 @@ export const portfolioData = [
   },
   {
     id: "dewi-catering",
-    name: "Dewi Catering & Events",
+    name: {
+      id: "Dewi Catering & Events",
+      en: "Dewi Catering & Events",
+    },
     url: "https://dewicatering.netlify.app/",
     domain: "dewicatering.netlify.app",
     image: "/assets/portfolio/dewicatering.png",
@@ -58,7 +66,10 @@ export const portfolioData = [
   },
   {
     id: "crib-society",
-    name: "Crib Society Coffee",
+    name: {
+      id: "Crib Society Coffee",
+      en: "Crib Society Coffee",
+    },
     url: "https://cribsociety.vercel.app/",
     domain: "cribsociety.vercel.app",
     image: "/assets/portfolio/cribsociety.png",
@@ -84,7 +95,10 @@ export const portfolioData = [
   },
   {
     id: "rumah-berubat",
-    name: "Rumah Berubat — Terapi Syaraf Kejepit",
+    name: {
+      id: "Rumah Berubat — Terapi Syaraf Kejepit",
+      en: "Rumah Berubat — Natural Pinched-Nerve Therapy",
+    },
     url: "https://rumah-berubat.vercel.app/",
     domain: "rumah-berubat.vercel.app",
     image: "/assets/portfolio/rumah-berubat.png",
@@ -110,7 +124,10 @@ export const portfolioData = [
   },
   {
     id: "bimasena-adhiraja",
-    name: "PT Bimasena Adhirajasa Radhika",
+    name: {
+      id: "PT Bimasena Adhirajasa Radhika",
+      en: "PT Bimasena Adhirajasa Radhika",
+    },
     url: "https://bimasenaadhirajasaradika.com/",
     domain: "bimasenaadhirajasaradika.com",
     image: "/assets/portfolio/bimasenaadhirajasaradika.png",
@@ -136,7 +153,10 @@ export const portfolioData = [
   },
   {
     id: "dwi-rajendra-samudra",
-    name: "PT Dwi Rajendra Samudra",
+    name: {
+      id: "PT Dwi Rajendra Samudra",
+      en: "PT Dwi Rajendra Samudra",
+    },
     url: "https://dwirajendrasamudra.vercel.app/",
     domain: "dwirajendrasamudra.vercel.app",
     image: "/assets/portfolio/dwirajendrasamudra.png",
@@ -162,7 +182,10 @@ export const portfolioData = [
   },
   {
     id: "undangan-pernikahan-eksklusif",
-    name: "Undangan Pernikahan Eksklusif",
+    name: {
+      id: "Undangan Pernikahan Eksklusif",
+      en: "Digital Wedding Invitation",
+    },
     url: "https://cici-nazi-wedding.vercel.app/",
     domain: "cici-nazi-wedding.vercel.app",
     image: "/assets/portfolio/wedding-invitation-digital.jpg",
@@ -188,7 +211,10 @@ export const portfolioData = [
   },
   {
     id: "aplikasi-toko-sembako",
-    name: "Aplikasi Toko Sembako",
+    name: {
+      id: "Aplikasi Toko Sembako",
+      en: "Grocery Store POS & Inventory App",
+    },
     url: "https://toko-sembako-nine.vercel.app/",
     domain: "toko-sembako-nine.vercel.app",
     image: "/assets/portfolio/aplikasi-toko-sembako.png",
