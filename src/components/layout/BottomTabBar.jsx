@@ -91,7 +91,7 @@ export function BottomTabBar({ locale, t }) {
         <div
           role="menu"
           aria-label={locale === 'id' ? 'Menu Tambahan' : 'More Sections'}
-          className="pointer-events-auto max-w-md mx-auto mb-2.5 p-2 rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-[#071328]/95 backdrop-blur-xl shadow-2xl grid grid-cols-3 gap-1.5"
+          className="pointer-events-auto max-w-md mx-auto mb-1.5 px-1.5 py-1 rounded-full border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-[#071328]/95 backdrop-blur-xl shadow-2xl grid grid-cols-3 gap-1"
         >
           {secondaryLinks.map((item) => {
             const Icon = item.icon;
@@ -103,14 +103,14 @@ export function BottomTabBar({ locale, t }) {
                 role="menuitem"
                 onClick={() => handleTabClick(item.id)}
                 className={cn(
-                  "min-h-[44px] flex flex-col items-center justify-center gap-1 px-2 py-2 rounded-xl text-[11px] font-semibold transition-all active:scale-95",
+                  "min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all active:scale-95",
                   isActive
-                    ? "bg-blue-50 text-blue-600 dark:bg-brand-blue/20 dark:text-brand-cyan border border-blue-200 dark:border-brand-cyan/40"
+                    ? "bg-blue-600 text-white shadow-sm dark:bg-brand-blue dark:text-white"
                     : "text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/5"
                 )}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate max-w-full">{item.label}</span>
+                <span className="truncate max-w-full leading-tight">{item.label}</span>
               </button>
             );
           })}
