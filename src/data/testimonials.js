@@ -123,4 +123,44 @@ export const testimonialsData = [
     avatarColor: "from-sky-500 to-indigo-500",
     initial: "G",
   },
+  {
+    id: "undangan-pernikahan-eksklusif",
+    client: "Undangan Pernikahan Eksklusif",
+    author: "Cici",
+    role: {
+      id: "Klien Undangan Pernikahan Eksklusif",
+      en: "Digital Wedding Invitation Client",
+    },
+    category: {
+      id: "Undangan Pernikahan Digital",
+      en: "Digital Wedding Invitation",
+    },
+    quote: {
+      id: "Undangan digitalnya terlihat sangat elegan dan berkelas. Fitur nama tamu otomatis, jadwal acara, dan konfirmasi RSVP online memudahkan tamu kami mengakses informasi pernikahan kapan saja.",
+      en: "The digital invitation looks so elegant and refined. The automatic guest name personalization, event schedule, and online RSVP feature made it effortless for our guests to confirm attendance.",
+    },
+    rating: 5,
+    avatarColor: "from-rose-500 to-pink-500",
+    initial: "C",
+  },
+  {
+    id: "aplikasi-toko-sembako",
+    client: "Toko Sembako Farhan",
+    author: "Farhan",
+    role: {
+      id: "Owner Toko Sembako Farhan",
+      en: "Owner of Toko Sembako Farhan",
+    },
+    category: {
+      id: "Aplikasi Kasir & Manajemen Stok",
+      en: "Grocery POS & Inventory App",
+    },
+    quote: {
+      id: "Aplikasi toko sembako ini sangat membantu pencatatan kasir harian, stok barang menipis, barang masuk, hingga buku utang pelanggan jadi jauh lebih rapi, cepat, dan mudah dipantau.",
+      en: "This grocery store app has been a huge help for our daily cashier sales, low-stock alerts, incoming inventory, and customer debt ledger—everything is now much faster and easier to track.",
+    },
+    rating: 5,
+    avatarColor: "from-blue-500 to-cyan-500",
+    initial: "F",
+  },
 ];
