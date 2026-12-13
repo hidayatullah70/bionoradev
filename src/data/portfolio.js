@@ -161,7 +161,7 @@ export const portfolioData = [
     mockupType: "corporate-dashboard",
   },
   {
-    id: "wedding-invitation-digital",
+    id: "Undangan Pernikahan Eksklusif",
     name: "Wedding Invitation Digital",
     url: "https://cici-nazi-wedding.vercel.app/",
     domain: "cici-nazi-wedding.vercel.app",
