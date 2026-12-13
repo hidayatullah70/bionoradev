@@ -22,6 +22,7 @@ export function Portfolio({ locale, t }) {
   const pinSectionRef = useRef(null);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
+  const isFilterChangeRef = useRef(false);
 
   const getProjectName = (project) =>
     typeof project?.name === 'object'
@@ -59,6 +60,16 @@ export function Portfolio({ locale, t }) {
         if (getScrollDistance() <= 0) {
           setScrollProgress(1);
           setActiveIndex(0);
+          ScrollTrigger.refresh();
+          if (isFilterChangeRef.current) {
+            isFilterChangeRef.current = false;
+            const targetY = section.getBoundingClientRect().top + window.scrollY;
+            if (window.__lenis) {
+              window.__lenis.scrollTo(targetY, { immediate: true });
+            } else {
+              window.scrollTo(0, targetY);
+            }
+          }
           return;
         }
 
@@ -106,6 +117,17 @@ export function Portfolio({ locale, t }) {
             }
           );
         });
+
+        ScrollTrigger.refresh();
+        if (isFilterChangeRef.current && scrollTween.scrollTrigger) {
+          isFilterChangeRef.current = false;
+          const targetY = scrollTween.scrollTrigger.start;
+          if (window.__lenis) {
+            window.__lenis.scrollTo(targetY, { immediate: true });
+          } else {
+            window.scrollTo(0, targetY);
+          }
+        }
       });
 
       return () => mm.revert();
@@ -114,10 +136,10 @@ export function Portfolio({ locale, t }) {
   );
 
   const handleFilterChange = (filterId) => {
+    isFilterChangeRef.current = true;
     setSelectedFilter(filterId);
     setScrollProgress(0);
     setActiveIndex(0);
-    requestAnimationFrame(() => ScrollTrigger.refresh());
   };
 
   const formattedIndex = String(activeIndex + 1).padStart(2, '0');
@@ -127,36 +149,44 @@ export function Portfolio({ locale, t }) {
     <section
       id="portfolio"
       ref={pinSectionRef}
-      className="hallmark-section hallmark-section-portfolio relative py-16 sm:py-20 lg:pt-20 lg:pb-6 lg:min-h-screen lg:flex lg:flex-col lg:justify-center scroll-mt-16 overflow-x-clip"
+      className="hallmark-section hallmark-section-portfolio relative py-16 sm:py-20 lg:pt-[4.5rem] lg:pb-4 lg:h-screen lg:flex lg:flex-col lg:justify-between scroll-mt-16 overflow-x-clip"
     >
-      <Container className="relative z-10 w-full">
-        <SectionHeading
-          badge={t.portfolio.badge}
-          title={t.portfolio.title}
-          subtitle={t.portfolio.subtitle}
-          className="mb-6 sm:mb-8 lg:mb-4"
-        />
+      <Container className="relative z-10 w-full lg:flex-1 lg:flex lg:flex-col lg:justify-between lg:min-h-0">
+        {/* Compact Header + Filter Row on Desktop */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 lg:gap-6 mb-8 lg:mb-2 shrink-0">
+          <div className="text-center lg:text-left">
+            <SectionHeading
+              badge={t.portfolio.badge}
+              title={t.portfolio.title}
+              align="left"
+              className="mb-0 mx-auto lg:mx-0 [&>div]:justify-center lg:[&>div]:justify-start [&>div]:lg:mb-1.5"
+            />
+            <p className="mt-3 text-sm sm:text-base text-txt-muted leading-relaxed max-w-2xl mx-auto lg:hidden">
+              {t.portfolio.subtitle}
+            </p>
+          </div>
 
-        {/* Category Filter Buttons */}
-        <div className="flex items-center justify-center flex-wrap gap-2 mb-8 lg:mb-5">
-          {filters.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => handleFilterChange(tab.id)}
-              className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
-                selectedFilter === tab.id
-                  ? 'bg-brand-blue text-white shadow-sm border border-brand-blue font-semibold'
-                  : 'bg-surface-muted text-txt-muted hover:text-txt hover:bg-surface border border-border'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {/* Category Filter Buttons */}
+          <div className="flex items-center justify-center lg:justify-end flex-wrap lg:flex-nowrap gap-1.5 shrink-0">
+            {filters.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => handleFilterChange(tab.id)}
+                className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                  selectedFilter === tab.id
+                    ? 'bg-brand-blue text-white shadow-sm border border-brand-blue font-semibold'
+                    : 'bg-surface-muted text-txt-muted hover:text-txt hover:bg-surface border border-border'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        {/* Showcase Viewport */}
-        <div ref={viewportRef} className="w-full overflow-visible lg:overflow-hidden">
+        {/* Showcase Viewport (Centered vertically on desktop) */}
+        <div ref={viewportRef} className="w-full overflow-visible lg:overflow-x-hidden lg:overflow-y-visible lg:my-auto py-1">
           <div
             ref={trackRef}
             className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-nowrap gap-6 lg:gap-8 will-change-transform"
@@ -168,10 +198,10 @@ export function Portfolio({ locale, t }) {
               return (
                 <article
                   key={project.id}
-                  className="showcase-card group shrink-0 lg:w-[68vw] lg:max-w-[920px] rounded-2xl bg-surface border border-border hover:border-brand-blue/50 dark:hover:border-brand-cyan/50 transition-colors duration-300 p-4 sm:p-5 lg:p-5 flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-6 items-stretch shadow-sm"
+                  className="showcase-card group shrink-0 lg:w-[68vw] lg:max-w-[920px] rounded-2xl bg-surface border border-border hover:border-brand-blue/50 dark:hover:border-brand-cyan/50 transition-colors duration-300 p-4 sm:p-5 lg:p-4 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch shadow-sm"
                 >
                   {/* Mockup Preview with Parallax Image */}
-                  <div className="lg:col-span-7 relative aspect-[16/10] lg:max-h-[46vh] rounded-xl overflow-hidden border border-border/80 bg-surface-muted">
+                  <div className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:h-[clamp(190px,36vh,320px)] rounded-xl overflow-hidden border border-border/80 bg-surface-muted">
                     {project.image ? (
                       <img
                         src={project.image}
@@ -223,18 +253,18 @@ export function Portfolio({ locale, t }) {
                       <span className="text-xs font-medium text-brand-deep dark:text-brand-cyan block mb-1">
                         {project.industry[locale] || project.industry.id}
                       </span>
-                      <h3 className="text-xl sm:text-2xl font-heading font-semibold text-txt group-hover:text-brand-deep dark:group-hover:text-brand-cyan transition-colors mb-2.5">
+                      <h3 className="text-xl sm:text-2xl font-heading font-semibold text-txt group-hover:text-brand-deep dark:group-hover:text-brand-cyan transition-colors mb-2">
                         {projectName}
                       </h3>
-                      <p className="text-sm text-txt-muted leading-relaxed line-clamp-2 mb-4">
+                      <p className="text-sm text-txt-muted leading-relaxed line-clamp-2 mb-3">
                         {project.description[locale] || project.description.id}
                       </p>
 
-                      <div className="flex items-center gap-1.5 flex-wrap mb-5">
-                        {project.technologies.map((tech, i) => (
+                      <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
+                        {project.technologies.slice(0, 4).map((tech, i) => (
                           <span
                             key={i}
-                            className="text-[11px] px-2.5 py-0.5 rounded-md bg-surface-muted border border-border text-txt-muted font-medium"
+                            className="text-[10px] sm:text-[11px] px-2 py-0.5 rounded-md bg-surface-muted border border-border text-txt-muted font-medium"
                           >
                             {tech}
                           </span>
@@ -242,7 +272,7 @@ export function Portfolio({ locale, t }) {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-border flex items-center gap-2.5 flex-wrap">
+                    <div className="pt-3 border-t border-border flex items-center gap-2.5 flex-wrap">
                       <MagneticButton>
                         <Button
                           variant="ghost"
@@ -286,7 +316,7 @@ export function Portfolio({ locale, t }) {
 
         {/* Minimal Scroll Progress Indicator (Desktop Pinned Showcase) */}
         {filteredProjects.length > 0 && (
-          <div className="hidden lg:flex items-center justify-between gap-6 mt-4 pt-3 border-t border-border/60">
+          <div className="hidden lg:flex items-center justify-between gap-6 pt-3 border-t border-border/60 shrink-0">
             <div className="flex items-center gap-3 text-xs font-mono text-txt-muted tabular-nums">
               <span className="font-bold text-txt">{formattedIndex}</span>
               <span>/</span>

@@ -1420,6 +1420,13 @@ body {
   border-radius: 0.4rem !important;
 }
 
+@media (min-width: 1024px) {
+  #portfolio .hallmark-section-heading h2 {
+    max-width: none !important;
+    font-size: clamp(1.75rem, 2.5vw, 2.35rem) !important;
+  }
+}
+
 /* Technology: keep the live technical material, reduce the dashboard noise. */
 .hallmark-section-technology {
   background: var(--hm-surface-muted) !important;
