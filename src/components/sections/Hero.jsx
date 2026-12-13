@@ -116,9 +116,9 @@ export function Hero({ locale, t }) {
             {/* Left Column: Width-constrained so text does NOT overlap laptop image */}
             <div className="lg:col-span-6 xl:col-span-6 2xl:col-span-5 flex flex-col items-start text-left max-w-xl xl:max-w-2xl 2xl:max-w-xl">
               {/* Top Studio Kicker Tag */}
-              <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/90 dark:bg-surface/80 border border-slate-200/90 dark:border-white/10 backdrop-blur-md shadow-sm">
+              <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/90 dark:bg-[#071328]/90 border border-slate-200/90 dark:border-brand-cyan/40 backdrop-blur-md shadow-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand-blue dark:bg-brand-cyan" />
-                <span className="text-xs font-semibold tracking-wide text-slate-800 dark:text-txt">
+                <span className="text-xs font-semibold tracking-wide text-slate-800 dark:text-white">
                   {t.hero.badge}
                 </span>
               </div>
