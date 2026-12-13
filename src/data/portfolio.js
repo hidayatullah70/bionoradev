@@ -163,8 +163,8 @@ export const portfolioData = [
   {
     id: "wedding-invitation-digital",
     name: "Wedding Invitation Digital",
-    url: "https://anna-eko-wedding.vercel.app/?to=Bapak+Fulan+%26+Istri",
-    domain: "anna-eko-wedding.vercel.app",
+    url: "https://cici-nazi-wedding.vercel.app/",
+    domain: "cici-nazi-wedding.vercel.app",
     image: "/assets/portfolio/wedding-invitation-digital.jpg",
     industry: {
       id: "Undangan Pernikahan Digital & Acara Spesial",
