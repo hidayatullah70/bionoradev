@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Menu,
-  X,
   Sun,
   Moon,
   Monitor,
-  MessageCircle,
   Globe,
   Sparkles,
   Cpu,
@@ -19,11 +16,9 @@ import { Button } from '../ui/Button';
 import { WhatsAppIcon3D } from '../ui/WhatsAppIcon3D';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { scrollToSection, cn } from '../../lib/utils';
-import { siteConfig } from '../../config/siteConfig';
 
-export function Navbar({ theme, setTheme, toggleTheme, locale, toggleLocale, t }) {
+export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(false);
 
@@ -76,46 +71,25 @@ export function Navbar({ theme, setTheme, toggleTheme, locale, toggleLocale, t }
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close mobile menu on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
-
-  // Prevent background scroll when mobile menu is open
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-  }, [mobileMenuOpen]);
-
   const handleNavClick = (id) => {
     scrollToSection(id, () => {
       setActiveSection(id);
-      setMobileMenuOpen(false);
     });
   };
 
   const whatsAppUrl = buildWhatsAppUrl({ locale });
 
   return (
-    <header className="hallmark-navbar fixed top-2.5 sm:top-4 md:top-5 left-0 right-0 z-50 flex justify-center 2xl:justify-start px-2 sm:px-4 2xl:px-0 pointer-events-none transition-all duration-300 w-full">
+    <header className="hallmark-navbar fixed top-3 sm:top-4 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none transition-all duration-300 w-full">
       {/* Floating Pill Navbar Dock */}
       <nav
         aria-label="Main Navigation"
         className={cn(
-          "pointer-events-auto rounded-2xl 2xl:rounded-l-none 2xl:border-l-0 border transition-all duration-300 flex items-center justify-between gap-1 sm:gap-2.5 lg:gap-3 p-1.5 sm:p-2 2xl:ml-0",
-          "w-full max-w-[calc(100vw-1rem)] lg:max-w-fit shadow-xl backdrop-blur-xl",
+          "pointer-events-auto rounded-full border transition-all duration-300 flex items-center justify-between gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5",
+          "w-full max-w-md lg:w-fit lg:max-w-fit shadow-xl backdrop-blur-xl",
           // Light mode glassmorphism
           "bg-white/90 border-slate-200/90 shadow-[0_12px_36px_-6px_rgba(11,18,32,0.08)] ring-1 ring-black/5",
-          // Dark mode glassmorphism (matches reference dock)
+          // Dark mode glassmorphism
           "dark:bg-[#071328]/95 dark:border-white/10 dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7)] dark:ring-1 dark:ring-white/5",
           scrolled && "shadow-2xl bg-white/95 border-slate-300/80 dark:bg-[#060f20]/95 dark:border-white/15"
         )}
@@ -236,12 +210,12 @@ export function Navbar({ theme, setTheme, toggleTheme, locale, toggleLocale, t }
           </Button>
         </div>
 
-        {/* Mobile Controls (< lg) */}
-        <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Mobile Controls (< lg): Compact Pill Utilities (Main nav is in BottomTabBar) */}
+        <div className="flex lg:hidden items-center gap-1.5 shrink-0">
           {/* Quick Language Toggle */}
           <button
             onClick={toggleLocale}
-            className="min-h-[36px] min-w-[36px] px-2.5 py-1 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt uppercase hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className="min-h-[38px] min-w-[38px] px-2.5 py-1 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt uppercase hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white transition-all active:scale-95 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             aria-label={t.nav.langToggle}
             title={t.nav.langToggle}
           >
@@ -251,106 +225,20 @@ export function Navbar({ theme, setTheme, toggleTheme, locale, toggleLocale, t }
           {/* Quick Theme Toggle */}
           <button
             onClick={toggleTheme}
-            className="min-h-[36px] min-w-[36px] p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            className="min-h-[38px] min-w-[38px] p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 transition-all active:scale-95 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             aria-label={t.nav.themeToggle}
             title={`Theme: ${theme}`}
           >
             {theme === 'dark' ? (
               <Moon className="w-4 h-4 text-brand-cyan" />
-            ) : (
+            ) : theme === 'light' ? (
               <Sun className="w-4 h-4 text-amber-500" />
-            )}
-          </button>
-
-          {/* Mobile Menu Toggle Button (Hamburger) */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="min-h-[36px] min-w-[36px] p-2 rounded-full border border-slate-200/80 dark:border-brand-cyan/40 bg-slate-100/90 dark:bg-brand-cyan/15 text-slate-800 dark:text-brand-cyan hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.openMenu}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-slate-900 dark:text-txt" />
             ) : (
-              <Menu className="w-5 h-5 text-slate-900 dark:text-brand-cyan" />
+              <Monitor className="w-4 h-4 text-brand-blue dark:text-accent" />
             )}
           </button>
         </div>
       </nav>
-
-      {/* Mobile Floating Menu Card */}
-      {mobileMenuOpen && (
-        <>
-          {/* Backdrop Dismiss Overlay */}
-          <div
-            className="fixed inset-0 z-40 bg-black/50 dark:bg-black/75 backdrop-blur-sm lg:hidden pointer-events-auto animate-in fade-in duration-200"
-            onClick={() => setMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-
-          {/* Floating Dropdown Card */}
-          <div className="fixed top-16 sm:top-20 left-3 right-3 sm:left-4 sm:right-4 z-50 max-w-md mx-auto rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/95 dark:bg-[#071328]/95 backdrop-blur-2xl shadow-2xl p-4 sm:p-5 animate-in fade-in zoom-in-95 duration-200 pointer-events-auto max-h-[calc(100vh-5rem)] overflow-y-auto">
-            <nav className="flex flex-col gap-1.5" aria-label="Mobile Navigation">
-              {navLinks.map((link) => {
-                const Icon = link.icon;
-                const isActive = activeSection === link.id;
-                return (
-                  <button
-                    key={link.id}
-                    onClick={() => handleNavClick(link.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={cn(
-                      "group relative flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold tracking-wide transition-all text-left",
-                      isActive
-                        ? "text-brand-deep font-bold bg-brand-blue/10 dark:bg-brand-blue/15 dark:text-brand-cyan"
-                        : "text-slate-700 hover:text-brand-deep hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-brand-cyan dark:hover:bg-white/5"
-                    )}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {Icon && (
-                        <Icon
-                          className={cn(
-                            "w-4 h-4 shrink-0 transition-colors duration-200",
-                            isActive
-                              ? "text-brand-deep dark:text-brand-cyan"
-                              : "text-slate-500 group-hover:text-brand-deep dark:text-slate-400 dark:group-hover:text-brand-cyan"
-                          )}
-                        />
-                      )}
-                      <span>{link.label}</span>
-                    </div>
-                    {isActive && (
-                      <span className="w-1.5 h-4 rounded-full bg-brand-deep dark:bg-brand-cyan shadow-[0_0_8px_currentColor]" />
-                    )}
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-col gap-3">
-              <Button
-                href={whatsAppUrl}
-                variant="gradient"
-                size="md"
-                className="group w-full justify-center gap-2 font-semibold"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <WhatsAppIcon3D className="w-4 h-4 shrink-0" size={18} />
-                <span>{t.nav.ctaWhatsApp}</span>
-              </Button>
-
-              <div className="flex items-center justify-between px-3 text-xs text-slate-500 dark:text-txt-muted">
-                <span>
-                  Bahasa: <strong className="text-slate-800 dark:text-txt uppercase">{locale}</strong>
-                </span>
-                <span>
-                  Tema: <strong className="text-slate-800 dark:text-txt capitalize">{theme}</strong>
-                </span>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
     </header>
   );
 }

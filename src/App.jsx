@@ -2,6 +2,7 @@ import React from 'react';
 import { MotionConfig } from 'framer-motion';
 import { SmoothScroll } from './components/ui/SmoothScroll';
 import { Navbar } from './components/layout/Navbar';
+import { BottomTabBar } from './components/layout/BottomTabBar';
 import { Footer } from './components/layout/Footer';
 import { FloatingWhatsApp } from './components/layout/FloatingWhatsApp';
 import { Home } from './pages/Home';
@@ -15,7 +16,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll />
-      <div className="hallmark-shell flex flex-col min-h-screen bg-bg text-txt font-sans">
+      <div className="hallmark-shell flex flex-col min-h-screen bg-bg text-txt font-sans pb-24 lg:pb-0">
       {/* Sticky Global Navigation */}
       <Navbar
         theme={theme}
@@ -37,6 +38,9 @@ export default function App() {
 
       {/* Accessible Floating WhatsApp Conversion Widget */}
       <FloatingWhatsApp locale={locale} t={t} />
+
+      {/* Mobile Bottom Tab Bar */}
+      <BottomTabBar locale={locale} t={t} />
       </div>
     </MotionConfig>
   );
