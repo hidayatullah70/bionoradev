@@ -1,19 +1,27 @@
-import React, { useState } from 'react';
-import { Layers, ExternalLink, Sparkles, Laptop, Eye, X, MessageCircle, CheckCircle, Globe } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
+import { ExternalLink, Eye, CheckCircle } from 'lucide-react';
 import { Container } from '../ui/Container';
-import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { SectionHeading } from '../ui/SectionHeading';
+import { MagneticButton } from '../ui/MagneticButton';
+import { PortfolioModal } from './PortfolioModal';
 import { portfolioData } from '../../data/portfolio';
-import { buildWhatsAppUrl } from '../../lib/whatsapp';
-import { WhatsAppIcon3D } from '../ui/WhatsAppIcon3D';
-import { useReveal } from '../../hooks/useReveal';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function Portfolio({ locale, t }) {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [activeModalProject, setActiveModalProject] = useState(null);
-  const revealRef = useReveal();
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const pinSectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
 
   const getProjectName = (project) =>
     typeof project?.name === 'object'
@@ -28,30 +36,117 @@ export function Portfolio({ locale, t }) {
     { id: 'dashboard', label: t.portfolio.filterLabels.dashboard },
   ];
 
-  const filteredProjects = selectedFilter === 'all'
-    ? portfolioData
-    : portfolioData.filter(
-        (item) => item.category === selectedFilter || item.categories?.includes(selectedFilter)
-      );
+  const filteredProjects =
+    selectedFilter === 'all'
+      ? portfolioData
+      : portfolioData.filter(
+          (item) => item.category === selectedFilter || item.categories?.includes(selectedFilter)
+        );
+
+  useGSAP(
+    () => {
+      const section = pinSectionRef.current;
+      const viewport = viewportRef.current;
+      const track = trackRef.current;
+      if (!section || !viewport || !track || filteredProjects.length === 0) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        const getScrollDistance = () =>
+          Math.max(0, track.scrollWidth - viewport.clientWidth);
+
+        if (getScrollDistance() <= 0) {
+          setScrollProgress(1);
+          setActiveIndex(0);
+          return;
+        }
+
+        const scrollTween = gsap.to(track, {
+          x: () => -getScrollDistance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            pin: true,
+            scrub: 1,
+            start: 'top top',
+            end: () => `+=${Math.max(getScrollDistance(), 400)}`,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              const p = self.progress;
+              setScrollProgress(p);
+              const idx = Math.min(
+                filteredProjects.length - 1,
+                Math.floor(p * filteredProjects.length)
+              );
+              setActiveIndex(idx);
+            },
+          },
+        });
+
+        // Subtle horizontal parallax on each project mockup image
+        const cards = gsap.utils.toArray('.showcase-card', track);
+        cards.forEach((card) => {
+          const img = card.querySelector('.showcase-parallax-img');
+          if (!img) return;
+          gsap.fromTo(
+            img,
+            { xPercent: -5 },
+            {
+              xPercent: 5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                containerAnimation: scrollTween,
+                start: 'left right',
+                end: 'right left',
+                scrub: true,
+              },
+            }
+          );
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: pinSectionRef, dependencies: [selectedFilter, filteredProjects.length], revertOnUpdate: true }
+  );
+
+  const handleFilterChange = (filterId) => {
+    setSelectedFilter(filterId);
+    setScrollProgress(0);
+    setActiveIndex(0);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
+
+  const formattedIndex = String(activeIndex + 1).padStart(2, '0');
+  const formattedTotal = String(filteredProjects.length).padStart(2, '0');
 
   return (
-    <section id="portfolio" className="hallmark-section hallmark-section-portfolio py-20 sm:py-28 relative scroll-mt-16 overflow-hidden">
-      <Container className="relative z-10">
+    <section
+      id="portfolio"
+      ref={pinSectionRef}
+      className="hallmark-section hallmark-section-portfolio relative py-16 sm:py-20 lg:pt-20 lg:pb-6 lg:min-h-screen lg:flex lg:flex-col lg:justify-center scroll-mt-16 overflow-x-clip"
+    >
+      <Container className="relative z-10 w-full">
         <SectionHeading
           badge={t.portfolio.badge}
           title={t.portfolio.title}
           subtitle={t.portfolio.subtitle}
+          className="mb-6 sm:mb-8 lg:mb-4"
         />
 
-        {/* Filter Buttons */}
-        <div className="flex items-center justify-center flex-wrap gap-2 mb-12">
+        {/* Category Filter Buttons */}
+        <div className="flex items-center justify-center flex-wrap gap-2 mb-8 lg:mb-5">
           {filters.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setSelectedFilter(tab.id)}
+              type="button"
+              onClick={() => handleFilterChange(tab.id)}
               className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
                 selectedFilter === tab.id
-                  ? 'bg-brand-blue text-white dark:bg-brand-blue dark:text-white shadow-sm border border-brand-blue font-semibold'
+                  ? 'bg-brand-blue text-white shadow-sm border border-brand-blue font-semibold'
                   : 'bg-surface-muted text-txt-muted hover:text-txt hover:bg-surface border border-border'
               }`}
             >
@@ -60,156 +155,127 @@ export function Portfolio({ locale, t }) {
           ))}
         </div>
 
-        {/* Portfolio Grid */}
-        <div ref={revealRef} className="hallmark-portfolio-grid grid grid-cols-1 md:grid-cols-2 gap-8">
-          {filteredProjects.map((project, index) => {
-            const isConcept = project.status === 'concept';
-            const isDemo = project.status === 'demo';
+        {/* Showcase Viewport */}
+        <div ref={viewportRef} className="w-full overflow-visible lg:overflow-hidden">
+          <div
+            ref={trackRef}
+            className="grid grid-cols-1 md:grid-cols-2 lg:flex lg:flex-nowrap gap-6 lg:gap-8 will-change-transform"
+          >
+            {filteredProjects.map((project, index) => {
+              const projectName = getProjectName(project);
+              const projectNumber = String(index + 1).padStart(2, '0');
 
-            return (
-              <Card
-                key={project.id}
-                delay={(index % 2) * 0.08}
-                className="flex flex-col justify-between overflow-hidden group border-border hover:border-accent/50 transition-colors duration-300"
-              >
-                <div>
-                  {/* Mockup Preview Surface with Full Client Screenshot Background */}
-                  <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden mb-5 border border-border/80 group-hover:border-accent/50 transition-colors duration-300 bg-surface-muted shadow-sm">
-                    {/* Actual Client Screenshot */}
+              return (
+                <article
+                  key={project.id}
+                  className="showcase-card group shrink-0 lg:w-[68vw] lg:max-w-[920px] rounded-2xl bg-surface border border-border hover:border-brand-blue/50 dark:hover:border-brand-cyan/50 transition-colors duration-300 p-4 sm:p-5 lg:p-5 flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-6 items-stretch shadow-sm"
+                >
+                  {/* Mockup Preview with Parallax Image */}
+                  <div className="lg:col-span-7 relative aspect-[16/10] lg:max-h-[46vh] rounded-xl overflow-hidden border border-border/80 bg-surface-muted">
                     {project.image ? (
                       <img
                         src={project.image}
-                        alt={`${getProjectName(project)} Screenshot`}
+                        alt={`${projectName} Screenshot`}
                         loading="lazy"
-                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="showcase-parallax-img w-full h-full object-cover object-top scale-110 transition-transform duration-500 ease-out group-hover:scale-[1.13] will-change-transform"
                       />
                     ) : (
                       <div className={`w-full h-full bg-gradient-to-br ${project.gradient}`} />
                     )}
 
-                    {/* Gradient Overlays for High Text Contrast in Both Light & Dark Mode */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/55 pointer-events-none transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/40 pointer-events-none" />
 
-                    {/* Top Row: Category & Status Badge */}
-                    <div className="absolute top-3 inset-x-3 flex items-center justify-between z-10">
-                      <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-md border border-white/20 text-white shadow-sm">
-                        {t.portfolio.filterLabels[project.category] || project.category}
-                      </span>
+                    {/* Top Row: Number, Category & Status */}
+                    <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-10">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-black/70 backdrop-blur-md border border-white/20 text-white font-mono text-xs font-bold">
+                          {projectNumber}
+                        </span>
+                        <span className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-white/20 text-white">
+                          {t.portfolio.filterLabels[project.category] || project.category}
+                        </span>
+                      </div>
 
-                      {/* Status Badge */}
-                      {isConcept ? (
-                        <Badge variant="cyan" className="shadow-sm">
-                          {t.portfolio.labels.conceptBadge}
-                        </Badge>
-                      ) : isDemo ? (
-                        <Badge variant="blue" className="shadow-sm">
-                          {t.portfolio.labels.demoBadge}
-                        </Badge>
+                      {project.status === 'concept' ? (
+                        <Badge variant="cyan">{t.portfolio.labels.conceptBadge}</Badge>
+                      ) : project.status === 'demo' ? (
+                        <Badge variant="blue">{t.portfolio.labels.demoBadge}</Badge>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 backdrop-blur-md shadow-sm">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 backdrop-blur-md">
                           <CheckCircle className="w-3 h-3 text-emerald-400" />
                           <span>{t.portfolio.labels.clientBadge}</span>
                         </span>
                       )}
                     </div>
 
-                    {/* Bottom Bar inside Screenshot: Live Indicator & Highlight */}
-                    <div className="absolute bottom-3 inset-x-3 z-10 flex items-end justify-between gap-2">
-                      <div className="flex flex-col min-w-0 pr-2">
-                        <span className="text-xs font-semibold text-white drop-shadow-md truncate">
-                          {project.stats[locale] || project.stats.id}
-                        </span>
-                        {project.domain && (
-                          <span className="text-[11px] text-slate-300 drop-shadow flex items-center gap-1.5 mt-0.5">
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                            <span className="truncate">{project.domain}</span>
-                          </span>
-                        )}
+                    {/* Bottom Domain Indicator */}
+                    {project.domain && (
+                      <div className="absolute bottom-3 left-3 right-3 z-10 flex items-center gap-1.5 text-[11px] text-slate-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                        <span className="truncate drop-shadow">{project.domain}</span>
                       </div>
+                    )}
+                  </div>
+
+                  {/* Card Details & Magnetic Actions */}
+                  <div className="lg:col-span-5 flex flex-col justify-between min-w-0">
+                    <div>
+                      <span className="text-xs font-medium text-brand-deep dark:text-brand-cyan block mb-1">
+                        {project.industry[locale] || project.industry.id}
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-heading font-semibold text-txt group-hover:text-brand-deep dark:group-hover:text-brand-cyan transition-colors mb-2.5">
+                        {projectName}
+                      </h3>
+                      <p className="text-sm text-txt-muted leading-relaxed line-clamp-2 mb-4">
+                        {project.description[locale] || project.description.id}
+                      </p>
+
+                      <div className="flex items-center gap-1.5 flex-wrap mb-5">
+                        {project.technologies.map((tech, i) => (
+                          <span
+                            key={i}
+                            className="text-[11px] px-2.5 py-0.5 rounded-md bg-surface-muted border border-border text-txt-muted font-medium"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-4 border-t border-border flex items-center gap-2.5 flex-wrap">
+                      <MagneticButton>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setActiveModalProject(project)}
+                          className="gap-1.5 text-xs font-semibold text-txt-muted hover:text-txt border border-border"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{t.portfolio.labels.viewProject}</span>
+                        </Button>
+                      </MagneticButton>
 
                       {project.url && (
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 backdrop-blur-md border border-white/30 text-white text-[11px] font-medium inline-flex items-center gap-1 transition-colors transition-transform shrink-0 shadow-sm"
-                          onClick={(e) => e.stopPropagation()}
-                          title={t.portfolio.labels.visitSite}
-                        >
-                          <span className="hidden xs:inline">{t.portfolio.labels.visitSite}</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
+                        <MagneticButton>
+                          <Button
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5 text-xs font-semibold text-brand-deep dark:text-brand-cyan hover:border-brand-blue dark:hover:border-brand-cyan"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>{t.portfolio.labels.visitSite}</span>
+                          </Button>
+                        </MagneticButton>
                       )}
                     </div>
                   </div>
-
-                  {/* Project Meta */}
-                  <div className="mb-4">
-                    <div className="flex items-baseline justify-between mb-1 gap-2 flex-wrap">
-                      <h3 className="text-lg sm:text-xl font-heading font-semibold text-txt group-hover:text-accent transition-colors">
-                        {getProjectName(project)}
-                      </h3>
-                      <span className="text-xs text-accent font-medium">
-                        {project.industry[locale] || project.industry.id}
-                      </span>
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-txt-muted leading-relaxed line-clamp-3 mt-2">
-                      {project.description[locale] || project.description.id}
-                    </p>
-
-                    {/* Technologies pills */}
-                    <div className="flex items-center gap-1.5 flex-wrap mt-3">
-                      {project.technologies.map((tech, i) => (
-                        <span
-                          key={i}
-                          className="text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-md bg-surface-muted border border-border text-txt-muted font-medium"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="pt-4 border-t border-border flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 text-xs text-txt-muted">
-                    <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                    <span className="text-[11px] text-txt-muted truncate max-w-[120px] sm:max-w-[150px]">
-                      {project.domain || (isConcept ? "Konsep Desain UI" : "Live Deployment")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setActiveModalProject(project)}
-                      className="gap-1.5 text-xs font-semibold text-txt-muted hover:text-txt"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{t.portfolio.labels.viewProject}</span>
-                    </Button>
-
-                    {project.url && (
-                      <Button
-                        href={project.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 text-xs font-semibold text-accent hover:border-accent hover:bg-accent/10"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>{t.portfolio.labels.visitSite}</span>
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </Card>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         {filteredProjects.length === 0 && (
@@ -217,115 +283,37 @@ export function Portfolio({ locale, t }) {
             {t.portfolio.labels.noProjects}
           </div>
         )}
+
+        {/* Minimal Scroll Progress Indicator (Desktop Pinned Showcase) */}
+        {filteredProjects.length > 0 && (
+          <div className="hidden lg:flex items-center justify-between gap-6 mt-4 pt-3 border-t border-border/60">
+            <div className="flex items-center gap-3 text-xs font-mono text-txt-muted tabular-nums">
+              <span className="font-bold text-txt">{formattedIndex}</span>
+              <span>/</span>
+              <span>{formattedTotal}</span>
+            </div>
+
+            <div className="flex-1 h-1 rounded-full bg-surface-muted overflow-hidden">
+              <div
+                className="h-full bg-brand-blue dark:bg-brand-cyan transition-[width] duration-75 ease-out rounded-full"
+                style={{ width: `${Math.max(8, Math.round(scrollProgress * 100))}%` }}
+              />
+            </div>
+
+            <span className="text-xs text-txt-muted">
+              {locale === 'id' ? 'Scroll untuk menjelajah →' : 'Scroll to explore →'}
+            </span>
+          </div>
+        )}
       </Container>
 
-      {/* Project Detail Modal */}
-      {activeModalProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div data-lenis-prevent className="relative w-full max-w-lg rounded-2xl bg-surface border border-border p-6 sm:p-8 shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
-            {/* Close Button */}
-            <button
-              onClick={() => setActiveModalProject(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-surface-muted text-txt-muted hover:text-txt transition-colors"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Modal Header */}
-            <div className="flex items-center gap-2 mb-2">
-              <Badge variant="accent">
-                {activeModalProject.status === 'client'
-                  ? t.portfolio.labels.clientBadge
-                  : activeModalProject.status === 'demo'
-                  ? t.portfolio.labels.demoBadge
-                  : t.portfolio.labels.conceptBadge}
-              </Badge>
-              <span className="text-xs text-txt-muted uppercase">
-                {t.portfolio.filterLabels[activeModalProject.category] || activeModalProject.category}
-              </span>
-            </div>
-
-            <h3 className="text-2xl font-heading font-semibold text-txt mb-1">
-              {getProjectName(activeModalProject)}
-            </h3>
-            <p className="text-xs text-accent font-medium mb-4">
-              {activeModalProject.industry[locale] || activeModalProject.industry.id}
-            </p>
-
-            {/* Modal Screenshot Preview */}
-            {activeModalProject.image && (
-              <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden border border-border mb-4 bg-surface-muted shadow-sm">
-                <img
-                  src={activeModalProject.image}
-                  alt={`${getProjectName(activeModalProject)} Full Preview`}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-            )}
-
-            <div className="p-4 rounded-xl bg-surface-muted border border-border text-sm text-txt leading-relaxed mb-4">
-              {activeModalProject.description[locale] || activeModalProject.description.id}
-            </div>
-
-            {/* Live Link Callout */}
-            {activeModalProject.url && (
-              <div className="mb-5 p-3 rounded-xl bg-surface-muted/60 border border-border flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 text-xs truncate">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                  <span className="text-txt-muted truncate">{activeModalProject.url}</span>
-                </div>
-                <Button
-                  href={activeModalProject.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="primary"
-                  size="sm"
-                  className="gap-1 shrink-0 text-xs"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>{t.portfolio.labels.visitSite}</span>
-                </Button>
-              </div>
-            )}
-
-            <div className="mb-6">
-              <span className="text-xs font-bold uppercase tracking-wider text-txt-muted block mb-2">
-                {t.portfolio.labels.tech}
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {activeModalProject.technologies.map((tech, idx) => (
-                  <span
-                    key={idx}
-                    className="text-xs px-2.5 py-1 rounded-md bg-bg border border-border text-txt"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Modal WhatsApp Action */}
-            <div className="flex items-center gap-3 pt-4 border-t border-border">
-              <Button
-                href={buildWhatsAppUrl({
-                  locale,
-                  message:
-                    locale === 'id'
-                      ? `Halo BionoraDev, saya tertarik dengan proyek ${getProjectName(activeModalProject)} (${activeModalProject.url || ''}) dan ingin berdiskusi untuk bisnis saya.`
-                      : `Hello BionoraDev, I am interested in the ${getProjectName(activeModalProject)} project (${activeModalProject.url || ''}) and would like to discuss a similar solution for my business.`,
-                })}
-                variant="gradient"
-                size="md"
-                className="group w-full justify-center gap-2 font-bold"
-              >
-                <WhatsAppIcon3D className="w-4 h-4 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-300" size={16} />
-                <span>Diskusikan Proyek Serupa</span>
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PortfolioModal
+        project={activeModalProject}
+        projectName={activeModalProject ? getProjectName(activeModalProject) : ''}
+        locale={locale}
+        t={t}
+        onClose={() => setActiveModalProject(null)}
+      />
     </section>
   );
 }
