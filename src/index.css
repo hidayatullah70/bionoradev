@@ -985,41 +985,7 @@ body {
   outline-offset: 3px;
 }
 
-/* Floating Pill Navbar */
-.hallmark-navbar {
-  top: 0.75rem;
-}
-
-.hallmark-navbar>nav {
-  border-radius: 9999px !important;
-  border-color: color-mix(in srgb, var(--hm-border) 82%, transparent) !important;
-  background: color-mix(in srgb, var(--hm-surface) 92%, transparent) !important;
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--hm-ink) 12%, transparent) !important;
-  backdrop-filter: blur(14px);
-}
-
-/* Desktop dock: centered floating pill navigation */
-@media (min-width: 1024px) {
-  .hallmark-navbar {
-    top: 1rem;
-    justify-content: center;
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  .hallmark-navbar>nav {
-    width: fit-content;
-    max-width: calc(100vw - 2rem);
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
-.dark .hallmark-navbar>nav {
-  background: #071328f0 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
-}
+/* Navbar transitions are controlled dynamically by Tailwind classes in Navbar.jsx */
 
 /* ========================================================
    Reference Specification: .nav-menu Animated Indicator
@@ -1037,21 +1003,6 @@ body {
     align-items: center;
   }
 
-  /* Subtle continuous baseline track across menu items as shown in reference photo */
-  .nav-menu::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: rgba(15, 23, 42, 0.1);
-    pointer-events: none;
-  }
-
-  .dark .nav-menu::after {
-    background: rgba(255, 255, 255, 0.15);
-  }
 
   .nav-menu a,
   .nav-menu button {
@@ -1104,30 +1055,36 @@ body {
     z-index: 1;
   }
 
+  .is-scrolled .nav-menu a,
+  .is-scrolled .nav-menu button {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
   .dark .nav-menu a::before,
   .dark .nav-menu button::before {
     background: #00b4ff;
     box-shadow: 0 0 10px #00b4ff, 0 0 20px rgba(0, 229, 255, 0.7);
   }
 
-  .nav-menu a:hover::before,
   .nav-menu a.active::before,
   .nav-menu a[aria-current="page"]::before,
-  .nav-menu button:hover::before,
   .nav-menu button.active::before,
   .nav-menu button[aria-current="page"]::before {
     left: 0;
     width: 100%;
   }
 
-  .nav-menu a:hover,
-  .nav-menu button:hover {
-    color: #0066ff;
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-menu a:hover,
+    .nav-menu button:hover {
+      color: #0066ff;
+    }
 
-  .dark .nav-menu a:hover,
-  .dark .nav-menu button:hover {
-    color: #00e5ff;
+    .dark .nav-menu a:hover,
+    .dark .nav-menu button:hover {
+      color: #00e5ff;
+    }
   }
 
   .nav-menu a.active,

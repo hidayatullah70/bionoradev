@@ -57,11 +57,11 @@ export function PortfolioModal({ project, projectName, locale, t, onClose }) {
         </p>
 
         {project.image && (
-          <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden border border-border mb-4 bg-surface-muted shadow-sm">
+          <div className="relative w-full aspect-[16/9] sm:aspect-[16/10] rounded-xl overflow-hidden border border-border mb-4 bg-slate-900/5 dark:bg-black/40 shadow-sm flex items-center justify-center">
             <img
               src={project.image}
               alt={`${projectName} Full Preview`}
-              className="w-full h-full object-cover object-top"
+              className="w-full h-full object-contain"
             />
           </div>
         )}

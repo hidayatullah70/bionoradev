@@ -12,9 +12,6 @@ import {
   ShieldCheck,
   HelpCircle,
 } from 'lucide-react';
-import { Button } from '../ui/Button';
-import { WhatsAppIcon3D } from '../ui/WhatsAppIcon3D';
-import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { scrollToSection, cn } from '../../lib/utils';
 
 export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
@@ -43,55 +40,71 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
     { label: t.nav.faq, id: 'faq', icon: HelpCircle },
   ];
 
-  // ScrollSpy to track active section and scroll state
+  // ScrollSpy to track active section and scroll state (rAF-throttled)
   useEffect(() => {
     const sectionIds = ['services', 'solutions', 'portfolio', 'process', 'pricing', 'why', 'faq'];
+    let rafId = null;
 
-    const handleScroll = () => {
+    const updateOnScroll = () => {
+      rafId = null;
       const scrollY = window.scrollY;
-      setScrolled(scrollY > 20);
+      setScrolled((prev) => {
+        const next = scrollY > 50;
+        return prev === next ? prev : next;
+      });
 
       if (scrollY < 200) {
-        setActiveSection('');
+        setActiveSection((prev) => (prev === '' ? prev : ''));
         return;
       }
 
-      const scrollPosition = scrollY + 180;
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveSection(sectionIds[i]);
+        if (el && el.getBoundingClientRect().top <= 200) {
+          const foundId = sectionIds[i];
+          setActiveSection((prev) => (prev === foundId ? prev : foundId));
           break;
         }
       }
     };
 
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateOnScroll);
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    updateOnScroll();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  const handleNavClick = (id) => {
+  const handleNavClick = (id, e) => {
+    e?.currentTarget?.blur();
     scrollToSection(id, () => {
       setActiveSection(id);
     });
   };
 
-  const whatsAppUrl = buildWhatsAppUrl({ locale });
-
   return (
-    <header className="hallmark-navbar fixed top-3 sm:top-4 left-0 right-0 z-50 flex justify-center px-3 sm:px-4 pointer-events-none transition-all duration-300 w-full">
-      {/* Floating Pill Navbar Dock */}
+    <header
+      className={cn(
+        "hallmark-navbar fixed left-0 right-0 z-50 flex justify-center pointer-events-none transition-all duration-300 ease-in-out w-full",
+        "top-3 sm:top-4 px-0"
+      )}
+    >
+      {/* Floating Pill Navbar (starts wide capsule, shrinks noticeably on scroll) */}
       <nav
         aria-label="Main Navigation"
         className={cn(
-          "pointer-events-auto rounded-full border transition-all duration-300 flex items-center justify-between gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5",
-          "w-full max-w-md lg:w-fit lg:max-w-fit shadow-xl backdrop-blur-xl",
-          // Light mode glassmorphism
-          "bg-white/90 border-slate-200/90 shadow-[0_12px_36px_-6px_rgba(11,18,32,0.08)] ring-1 ring-black/5",
-          // Dark mode glassmorphism
-          "dark:bg-[#071328]/95 dark:border-white/10 dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7)] dark:ring-1 dark:ring-white/5",
-          scrolled && "shadow-2xl bg-white/95 border-slate-300/80 dark:bg-[#060f20]/95 dark:border-white/15"
+          "pointer-events-auto flex items-center justify-between gap-2 sm:gap-2.5 transition-all duration-300 ease-in-out border backdrop-blur-md",
+          "bg-white/90 border-slate-200/85 shadow-[0_12px_36px_-6px_rgba(11,18,32,0.12)] ring-1 ring-black/5",
+          "dark:bg-[#071328]/90 dark:border-white/15 dark:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.7)] dark:ring-1 dark:ring-white/5",
+          scrolled
+            ? "is-scrolled w-[88%] max-w-sm lg:w-fit lg:max-w-[calc(100vw-2rem)] rounded-2xl lg:rounded-full px-3 sm:px-3.5 py-1.5"
+            : "w-[96%] max-w-6xl lg:w-[min(1200px,calc(100vw-2rem))] rounded-2xl lg:rounded-full px-4 sm:px-6 py-2 sm:py-2.5"
         )}
       >
         {/* Brand Logo with Dynamic Theme Detection */}
@@ -128,7 +141,10 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
                 alt="BionoraDev Logo"
                 width="130"
                 height="35"
-                className="h-6 sm:h-7 md:h-8 w-auto max-w-[110px] sm:max-w-[130px] md:max-w-[150px] object-contain shrink-0 group-hover:scale-[1.02] transition-transform duration-200"
+                className={cn(
+                  "w-auto max-w-[110px] sm:max-w-[130px] md:max-w-[145px] object-contain shrink-0 group-hover:scale-[1.02] transition-all duration-200",
+                  scrolled ? "h-5 sm:h-6" : "h-6 sm:h-7 md:h-8"
+                )}
               />
             </a>
           );
@@ -142,7 +158,7 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
             return (
               <button
                 key={link.id}
-                onClick={() => handleNavClick(link.id)}
+                onClick={(e) => handleNavClick(link.id, e)}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
                   "group flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
@@ -168,8 +184,8 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
         {/* Vertical Divider before Controls (Desktop Only) */}
         <div className="hidden lg:block h-5 w-px bg-slate-300/80 dark:bg-white/15 mx-0.5 sm:mx-1 shrink-0" aria-hidden="true" />
 
-        {/* Desktop Controls (Language, Theme, WhatsApp CTA) */}
-        <div className="hidden lg:flex items-center gap-1.5 xl:gap-2">
+        {/* Desktop Controls (Language, Theme) */}
+        <div className="hidden lg:flex items-center gap-1.5">
           {/* Language Switcher Pill */}
           <button
             onClick={toggleLocale}
@@ -196,18 +212,6 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
               <Monitor className="w-4 h-4 text-brand-blue dark:text-accent" />
             )}
           </button>
-
-          {/* WhatsApp CTA Button */}
-          <Button
-            href={whatsAppUrl}
-            variant="gradient"
-            size="sm"
-            className="group gap-1.5 px-3.5 py-1.5 text-xs font-semibold shrink-0"
-          >
-            <WhatsAppIcon3D className="w-4 h-4 shrink-0" size={16} />
-            <span className="hidden xl:inline">{t.nav.ctaWhatsApp}</span>
-            <span className="xl:hidden">WhatsApp</span>
-          </Button>
         </div>
 
         {/* Mobile Controls (< lg): Compact Pill Utilities (Main nav is in BottomTabBar) */}

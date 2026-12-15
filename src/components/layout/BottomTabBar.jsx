@@ -27,10 +27,9 @@ export function BottomTabBar({ locale, t }) {
         setActiveSection('');
         return;
       }
-      const scrollPosition = scrollY + 180;
       for (let i = SECTION_IDS.length - 1; i >= 0; i--) {
         const el = document.getElementById(SECTION_IDS[i]);
-        if (el && el.offsetTop <= scrollPosition) {
+        if (el && el.getBoundingClientRect().top <= 200) {
           setActiveSection(SECTION_IDS[i]);
           break;
         }
