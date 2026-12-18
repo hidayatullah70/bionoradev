@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
   Cpu,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { scrollToSection, cn } from '../../lib/utils';
+import { MOTION_SPRING, getPopoverVariants } from '../../lib/motion';
 
 const SECTION_IDS = ['services', 'solutions', 'portfolio', 'process', 'pricing', 'why', 'faq'];
 const MORE_SECTION_IDS = ['process', 'why', 'faq'];
@@ -86,35 +88,41 @@ export function BottomTabBar({ locale, t }) {
       className="lg:hidden fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] pointer-events-none"
     >
       {/* Popover menu for secondary sections (Process, Why Us, FAQ) */}
-      {moreOpen && (
-        <div
-          role="menu"
-          aria-label={locale === 'id' ? 'Menu Tambahan' : 'More Sections'}
-          className="pointer-events-auto max-w-md mx-auto mb-1.5 px-1.5 py-1 rounded-full border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-[#071328]/95 backdrop-blur-xl shadow-2xl grid grid-cols-3 gap-1"
-        >
-          {secondaryLinks.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeSection === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="menuitem"
-                onClick={() => handleTabClick(item.id)}
-                className={cn(
-                  "min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all active:scale-95",
-                  isActive
-                    ? "bg-blue-600 text-white shadow-sm dark:bg-brand-blue dark:text-white"
-                    : "text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/5"
-                )}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate max-w-full leading-tight">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <AnimatePresence>
+        {moreOpen && (
+          <motion.div
+            key="bottom-more-popover"
+            role="menu"
+            aria-label={locale === 'id' ? 'Menu Tambahan' : 'More Sections'}
+            {...getPopoverVariants('bottom right')}
+            className="pointer-events-auto max-w-md mx-auto mb-1.5 px-1.5 py-1 rounded-full border border-slate-200/90 dark:border-white/15 bg-white/95 dark:bg-[#071328]/95 backdrop-blur-xl shadow-2xl grid grid-cols-3 gap-1"
+          >
+            {secondaryLinks.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeSection === item.id;
+              return (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => handleTabClick(item.id)}
+                  whileTap={{ scale: 0.96 }}
+                  transition={MOTION_SPRING.press}
+                  className={cn(
+                    "min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-colors",
+                    isActive
+                      ? "bg-blue-600 text-white shadow-sm dark:bg-brand-blue dark:text-white"
+                      : "text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-white/5"
+                  )}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate max-w-full leading-tight">{item.label}</span>
+                </motion.button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Floating Pill Bottom Tab Bar */}
       <nav
@@ -125,32 +133,43 @@ export function BottomTabBar({ locale, t }) {
           const Icon = tab.icon;
           const isActive = activeSection === tab.id;
           return (
-            <button
+            <motion.button
               key={tab.id}
               type="button"
               onClick={() => handleTabClick(tab.id)}
               aria-current={isActive ? 'page' : undefined}
+              whileTap={{ scale: 0.96 }}
+              transition={MOTION_SPRING.press}
               className={cn(
-                "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
+                "relative flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
                 isActive
-                  ? "bg-blue-600 text-white shadow-sm dark:bg-brand-blue dark:text-white"
+                  ? "text-white"
                   : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-brand-cyan"
               )}
             >
+              {isActive && (
+                <motion.span
+                  layoutId="bottom-tab-pill"
+                  transition={MOTION_SPRING.layout}
+                  className="absolute inset-0 rounded-full bg-blue-600 dark:bg-brand-blue shadow-sm -z-10"
+                />
+              )}
               <Icon className="w-4 h-4 shrink-0" />
               <span className="truncate max-w-full leading-tight">{tab.label}</span>
-            </button>
+            </motion.button>
           );
         })}
 
         {/* More Tab */}
-        <button
+        <motion.button
           type="button"
           onClick={() => setMoreOpen((prev) => !prev)}
           aria-expanded={moreOpen}
           aria-haspopup="menu"
+          whileTap={{ scale: 0.96 }}
+          transition={MOTION_SPRING.press}
           className={cn(
-            "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
+            "flex-1 min-w-0 min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
             moreOpen || isMoreActive
               ? "bg-blue-50 text-blue-600 border border-blue-200 dark:bg-brand-blue/20 dark:text-brand-cyan dark:border-brand-cyan/40"
               : "text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-brand-cyan"
@@ -160,7 +179,7 @@ export function BottomTabBar({ locale, t }) {
           <span className="truncate max-w-full leading-tight">
             {locale === 'id' ? 'Lainnya' : 'More'}
           </span>
-        </button>
+        </motion.button>
       </nav>
     </div>
   );

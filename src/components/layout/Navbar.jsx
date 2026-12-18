@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   Sun,
   Moon,
@@ -13,6 +14,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { scrollToSection, cn } from '../../lib/utils';
+import { MOTION_SPRING } from '../../lib/motion';
 
 export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
   const [scrolled, setScrolled] = useState(false);
@@ -122,13 +124,15 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
                 : "bg-slate-100/90 border-slate-200/90 shadow-sm hover:bg-white hover:border-brand-blue/40");
 
           return (
-            <a
+            <motion.a
               href="#"
               onClick={(e) => {
                 e.preventDefault();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 setActiveSection('');
               }}
+              whileTap={{ scale: 0.96 }}
+              transition={MOTION_SPRING.press}
               className={cn(
                 "flex items-center group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 transition-all duration-300 border shrink-0 min-w-0 shadow-sm",
                 currentCapsuleClass
@@ -146,7 +150,7 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
                   scrolled ? "h-5 sm:h-6" : "h-6 sm:h-7 md:h-8"
                 )}
               />
-            </a>
+            </motion.a>
           );
         })()}
 
@@ -156,10 +160,12 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
             const Icon = link.icon;
             const isActive = activeSection === link.id;
             return (
-              <button
+              <motion.button
                 key={link.id}
                 onClick={(e) => handleNavClick(link.id, e)}
                 aria-current={isActive ? 'page' : undefined}
+                whileTap={{ scale: 0.96 }}
+                transition={MOTION_SPRING.press}
                 className={cn(
                   "group flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue",
                   isActive && "active"
@@ -176,7 +182,7 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
                   />
                 )}
                 <span>{link.label}</span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
@@ -187,20 +193,24 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
         {/* Desktop Controls (Language, Theme) */}
         <div className="hidden lg:flex items-center gap-1.5">
           {/* Language Switcher Pill */}
-          <button
+          <motion.button
             onClick={toggleLocale}
-            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white text-slate-700 dark:text-txt transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue group"
+            whileTap={{ scale: 0.96 }}
+            transition={MOTION_SPRING.press}
+            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white text-slate-700 dark:text-txt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue group"
             aria-label={t.nav.langToggle}
             title={t.nav.langToggle}
           >
             <Globe className="w-3.5 h-3.5 text-brand-blue group-hover:text-brand-deep dark:text-accent dark:group-hover:text-brand-cyan transition-colors" />
             <span className="uppercase">{locale}</span>
-          </button>
+          </motion.button>
 
           {/* Theme Toggle Button */}
-          <button
+          <motion.button
             onClick={toggleTheme}
-            className="p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 text-slate-700 dark:text-txt transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            whileTap={{ scale: 0.96 }}
+            transition={MOTION_SPRING.press}
+            className="p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 text-slate-700 dark:text-txt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             aria-label={t.nav.themeToggle}
             title={`Theme: ${theme}`}
           >
@@ -211,25 +221,29 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
             ) : (
               <Monitor className="w-4 h-4 text-brand-blue dark:text-accent" />
             )}
-          </button>
+          </motion.button>
         </div>
 
         {/* Mobile Controls (< lg): Compact Pill Utilities (Main nav is in BottomTabBar) */}
         <div className="flex lg:hidden items-center gap-1.5 shrink-0">
           {/* Quick Language Toggle */}
-          <button
+          <motion.button
             onClick={toggleLocale}
-            className="min-h-[38px] min-w-[38px] px-2.5 py-1 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt uppercase hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white transition-all active:scale-95 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            whileTap={{ scale: 0.96 }}
+            transition={MOTION_SPRING.press}
+            className="min-h-[38px] min-w-[38px] px-2.5 py-1 text-xs font-bold rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt uppercase hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 dark:hover:text-white transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             aria-label={t.nav.langToggle}
             title={t.nav.langToggle}
           >
             {locale}
-          </button>
+          </motion.button>
 
           {/* Quick Theme Toggle */}
-          <button
+          <motion.button
             onClick={toggleTheme}
-            className="min-h-[38px] min-w-[38px] p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 transition-all active:scale-95 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+            whileTap={{ scale: 0.96 }}
+            transition={MOTION_SPRING.press}
+            className="min-h-[38px] min-w-[38px] p-2 rounded-full border border-slate-200/80 dark:border-white/10 bg-slate-100/90 dark:bg-white/5 text-slate-700 dark:text-txt hover:border-brand-blue/40 hover:bg-brand-blue/10 hover:text-brand-deep dark:hover:border-brand-blue dark:hover:bg-brand-blue/20 transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             aria-label={t.nav.themeToggle}
             title={`Theme: ${theme}`}
           >
@@ -240,7 +254,7 @@ export function Navbar({ theme, toggleTheme, locale, toggleLocale, t }) {
             ) : (
               <Monitor className="w-4 h-4 text-brand-blue dark:text-accent" />
             )}
-          </button>
+          </motion.button>
         </div>
       </nav>
     </header>

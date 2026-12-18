@@ -5,6 +5,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { SectionHeading } from '../ui/SectionHeading';
+import { RollingNumber } from '../ui/RollingNumber';
 import { pricingData } from '../../data/pricing';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { WhatsAppIcon3D } from '../ui/WhatsAppIcon3D';
@@ -32,7 +33,7 @@ export function Pricing({ locale, t }) {
             return (
               <Card
                 key={plan.id}
-                delay={index * 0.06}
+                index={index}
                 className={`flex flex-col justify-between relative ${
                   plan.popular
                     ? 'border-brand-blue/80 dark:border-brand-blue/60 bg-surface'
@@ -66,7 +67,7 @@ export function Pricing({ locale, t }) {
                   <div className="py-6 border-y border-border mb-6">
                     <div className="flex items-baseline gap-2">
                       <span className="text-3xl sm:text-4xl font-heading font-semibold text-txt tracking-tight font-mono tabular-nums">
-                        {plan.price[locale] || plan.price.id}
+                        <RollingNumber value={plan.price[locale] || plan.price.id} />
                       </span>
                     </div>
                     <span className="text-xs text-txt-muted italic mt-1 block">

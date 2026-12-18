@@ -1,13 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ExternalLink, Eye, CheckCircle, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { SectionHeading } from '../ui/SectionHeading';
 import { MagneticButton } from '../ui/MagneticButton';
+import { RollingNumber } from '../ui/RollingNumber';
 import { PortfolioModal } from './PortfolioModal';
 import { portfolioData } from '../../data/portfolio';
+import { MOTION_SPRING } from '../../lib/motion';
 
 const AUTO_SLIDE_MS = 4500;
 
@@ -18,6 +20,7 @@ export function Portfolio({ locale, t }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   const getProjectName = (project) =>
     typeof project?.name === 'object'
@@ -103,20 +106,32 @@ export function Portfolio({ locale, t }) {
 
           {/* Category Filter Buttons */}
           <div className="flex items-center justify-center lg:justify-end flex-wrap gap-1.5 sm:gap-2 shrink-0">
-            {filters.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleFilterChange(tab.id)}
-                className={`px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
-                  selectedFilter === tab.id
-                    ? 'bg-brand-blue text-white shadow-sm border border-brand-blue font-semibold'
-                    : 'bg-surface-muted text-txt-muted hover:text-txt hover:bg-surface border border-border'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {filters.map((tab) => {
+              const isSelected = selectedFilter === tab.id;
+              return (
+                <motion.button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => handleFilterChange(tab.id)}
+                  whileTap={{ scale: 0.96 }}
+                  transition={MOTION_SPRING.press}
+                  className={`relative px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue ${
+                    isSelected
+                      ? 'text-white font-semibold'
+                      : 'bg-surface-muted text-txt-muted hover:text-txt hover:bg-surface border border-border'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="portfolio-filter-pill"
+                      transition={MOTION_SPRING.layout}
+                      className="absolute inset-0 rounded-lg bg-brand-blue shadow-sm -z-10"
+                    />
+                  )}
+                  {tab.label}
+                </motion.button>
+              );
+            })}
           </div>
         </div>
 
@@ -131,8 +146,8 @@ export function Portfolio({ locale, t }) {
               <motion.div
                 className="flex cursor-grab active:cursor-grabbing touch-pan-y"
                 animate={{ x: `-${safeIndex * 100}%` }}
-                transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-                drag={totalSlides > 1 ? 'x' : false}
+                transition={MOTION_SPRING.drawer}
+                drag={totalSlides > 1 && !shouldReduceMotion ? 'x' : false}
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.18}
                 onDragStart={() => setIsDragging(true)}
@@ -141,10 +156,18 @@ export function Portfolio({ locale, t }) {
                 {filteredProjects.map((project, index) => {
                   const projectName = getProjectName(project);
                   const projectNumber = String(index + 1).padStart(2, '0');
+                  const isModalActive = activeModalProject?.id === project.id;
 
                   return (
                     <div key={project.id} className="w-full shrink-0 px-0.5">
-                      <article className="group rounded-2xl bg-surface border border-border hover:border-brand-blue/50 dark:hover:border-brand-cyan/50 transition-colors duration-300 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-stretch shadow-sm">
+                      <motion.article
+                        layoutId={
+                          shouldReduceMotion || isModalActive
+                            ? undefined
+                            : `portfolio-card-${project.id}`
+                        }
+                        className="group rounded-2xl bg-surface border border-border hover:border-brand-blue/50 dark:hover:border-brand-cyan/50 transition-colors duration-300 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-stretch shadow-sm"
+                      >
                         {/* Mockup Preview */}
                         <div className="lg:col-span-7 relative aspect-[16/10] rounded-xl overflow-hidden border border-border/80 bg-slate-900/5 dark:bg-black/40 flex items-center justify-center select-none">
                           {project.image ? (
@@ -248,7 +271,7 @@ export function Portfolio({ locale, t }) {
                             )}
                           </div>
                         </div>
-                      </article>
+                      </motion.article>
                     </div>
                   );
                 })}
@@ -259,9 +282,9 @@ export function Portfolio({ locale, t }) {
             {totalSlides > 1 && (
               <div className="mt-5 flex items-center justify-between gap-4 flex-wrap">
                 <div className="flex items-center gap-2.5 text-xs font-mono text-txt-muted tabular-nums">
-                  <span className="font-bold text-txt">{formattedIndex}</span>
+                  <RollingNumber value={formattedIndex} className="font-bold text-txt" />
                   <span>/</span>
-                  <span>{formattedTotal}</span>
+                  <RollingNumber value={formattedTotal} />
                 </div>
 
                 {/* Clickable Dot Indicators per Portfolio */}
@@ -289,31 +312,37 @@ export function Portfolio({ locale, t }) {
 
                 {/* Prev / Pause / Next Buttons */}
                 <div className="flex items-center gap-1.5">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => setIsPaused((p) => !p)}
+                    whileTap={{ scale: 0.96 }}
+                    transition={MOTION_SPRING.press}
                     aria-label={isPaused ? 'Resume auto-slide' : 'Pause auto-slide'}
                     title={isPaused ? 'Resume auto-slide' : 'Pause auto-slide'}
                     className="p-2 rounded-lg border border-border bg-surface-muted text-txt-muted hover:text-txt hover:border-brand-blue/50 transition-colors"
                   >
                     {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
                     onClick={prevSlide}
+                    whileTap={{ scale: 0.96 }}
+                    transition={MOTION_SPRING.press}
                     aria-label={locale === 'id' ? 'Proyek sebelumnya' : 'Previous project'}
                     className="p-2 rounded-lg border border-border bg-surface-muted text-txt-muted hover:text-txt hover:border-brand-blue/50 transition-colors"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
+                  </motion.button>
+                  <motion.button
                     type="button"
                     onClick={nextSlide}
+                    whileTap={{ scale: 0.96 }}
+                    transition={MOTION_SPRING.press}
                     aria-label={locale === 'id' ? 'Proyek berikutnya' : 'Next project'}
                     className="p-2 rounded-lg border border-border bg-surface-muted text-txt-muted hover:text-txt hover:border-brand-blue/50 transition-colors"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             )}

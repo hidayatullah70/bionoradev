@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { SiWhatsapp } from 'react-icons/si';
+import { Check } from 'lucide-react';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { siteConfig } from '../../config/siteConfig';
 import { cn } from '../../lib/utils';
+import { MOTION_SPRING, MOTION_DURATION, MOTION_EASE, getPopoverVariants } from '../../lib/motion';
 
 export function FloatingWhatsApp({ locale = 'id' }) {
   const [showWidget, setShowWidget] = useState(false);
@@ -72,27 +75,33 @@ export function FloatingWhatsApp({ locale = 'id' }) {
             : "opacity-0 translate-y-4 scale-90 pointer-events-none"
         )}
       >
-        {copiedToast && (
-          <div
-            aria-live="polite"
-            className="absolute -top-10 right-0 px-3.5 py-1.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl border border-emerald-400/50 backdrop-blur-md pointer-events-none whitespace-nowrap z-50 flex items-center gap-2"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span>{locale === 'id' ? 'Teks konsultasi tersalin!' : 'Consultation text copied!'}</span>
-          </div>
-        )}
+        <AnimatePresence>
+          {copiedToast && (
+            <motion.div
+              key="wa-copied-toast"
+              aria-live="polite"
+              {...getPopoverVariants('bottom right')}
+              className="absolute -top-10 right-0 px-3.5 py-1.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-semibold shadow-xl border border-emerald-400/50 backdrop-blur-md pointer-events-none whitespace-nowrap z-50 flex items-center gap-2"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>{locale === 'id' ? 'Teks konsultasi tersalin!' : 'Consultation text copied!'}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-        <a
+        <motion.a
           href={whatsAppUrl}
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleWhatsAppClick}
+          whileTap={{ scale: 0.96 }}
+          transition={MOTION_SPRING.press}
           aria-label={locale === 'id' ? 'Hubungi via WhatsApp' : 'Contact via WhatsApp'}
           title={locale === 'id' ? 'Hubungi via WhatsApp' : 'Contact via WhatsApp'}
           className="group relative flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/50"
         >
           <div
-            className="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-white dark:border-white/80 transition-all duration-200 group-hover:scale-110 active:scale-95 overflow-hidden shadow-[0_4px_16px_rgba(37,211,102,0.45)] dark:shadow-[0_0_20px_rgba(37,211,102,0.65)]"
+            className="relative flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-white dark:border-white/80 transition-transform duration-200 group-hover:scale-110 overflow-hidden shadow-[0_4px_16px_rgba(37,211,102,0.45)] dark:shadow-[0_0_20px_rgba(37,211,102,0.65)]"
             style={{
               background:
                 'radial-gradient(circle at 35% 30%, #4ade80 0%, #25D366 38%, #16a34a 65%, #065f46 100%)',
@@ -114,9 +123,33 @@ export function FloatingWhatsApp({ locale = 'id' }) {
                   'radial-gradient(ellipse at bottom, rgba(255, 255, 255, 0.75) 0%, transparent 80%)',
               }}
             />
-            <SiWhatsapp className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.35)] relative z-10 transition-transform duration-200 group-hover:rotate-[-6deg]" />
+            <AnimatePresence mode="wait" initial={false}>
+              {copiedToast ? (
+                <motion.span
+                  key="wa-check"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                  transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                  className="relative z-10"
+                >
+                  <Check className="w-5 h-5 text-white drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.35)]" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="wa-icon"
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.7 }}
+                  transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE.out }}
+                  className="relative z-10"
+                >
+                  <SiWhatsapp className="w-5 h-5 sm:w-5.5 sm:h-5.5 text-white drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.35)] transition-transform duration-200 group-hover:rotate-[-6deg]" />
+                </motion.span>
+              )}
+            </AnimatePresence>
           </div>
-        </a>
+        </motion.a>
       </div>
 
       {/* 2. Tombol Back To Top dengan Circular Scroll Progress Ring */}

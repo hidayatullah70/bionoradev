@@ -36,7 +36,7 @@ export function Services({ locale, t }) {
             return (
               <Card
                 key={service.id}
-                delay={index * 0.06}
+                index={index}
                 className="flex flex-col justify-between group"
               >
                 <div>

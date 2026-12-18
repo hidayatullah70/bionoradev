@@ -157,8 +157,8 @@ export const portfolioData = [
       id: "PT Dwi Rajendra Samudra",
       en: "PT Dwi Rajendra Samudra",
     },
-    url: "https://dwirajendrasamudra.vercel.app/",
-    domain: "dwirajendrasamudra.vercel.app",
+    url: "https://dwirajendrasamudra.com/",
+    domain: "dwirajendrasamudra.com",
     image: "/assets/portfolio/dwirajendrasamudra.png",
     industry: {
       id: "Badan Usaha Jasa Pengamanan (BUJP) & Outsourcing Tenaga Kerja",
